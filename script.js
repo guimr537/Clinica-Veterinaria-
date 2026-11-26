@@ -9,6 +9,11 @@ let clinicsData = JSON.parse(localStorage.getItem('vet_clinics')) || [];
 let clinicContacts = JSON.parse(localStorage.getItem('vet_clinic_contacts')) || [];
 
 const DEFAULT_PET_PHOTO = 'pet-placeholder.svg';
+const INSTITUTIONAL_DOMAIN = '@sempreuninassau.com.br';
+
+function isInstitutionalEmail(email) {
+    return typeof email === 'string' && email.toLowerCase().endsWith(INSTITUTIONAL_DOMAIN);
+}
 
 function petPhoto(animal) {
     const p = animal && animal.photo;
@@ -31,9 +36,19 @@ function saveData() {
 function openLoginModalForRole(role) {
     document.getElementById('login-target-role').value = role;
     const titleEl = document.getElementById('login-modal-title');
-    if (role === 'tutor') titleEl.innerText = 'Entrar como Tutor';
-    if (role === 'admin') titleEl.innerText = 'Entrar como Coordenação / Médico Veterinário';
-    if (role === 'clinic') titleEl.innerText = 'Entrar como Clínica Parceira';
+    const emailInput = document.getElementById('login-email');
+    if (role === 'tutor') {
+        titleEl.innerText = 'Entrar como Tutor';
+        emailInput.placeholder = 'seu.email@exemplo.com';
+    }
+    if (role === 'admin') {
+        titleEl.innerText = 'Entrar como Coordenação / Médico Veterinário';
+        emailInput.placeholder = 'medico@sempreuninassau.com.br';
+    }
+    if (role === 'clinic') {
+        titleEl.innerText = 'Entrar como Clínica Parceira';
+        emailInput.placeholder = 'contato@clinica.com';
+    }
     openModal('login-modal');
 }
 
@@ -43,6 +58,10 @@ function handleLogin(e) {
     const email = document.getElementById('login-email').value.trim();
 
     if (role === 'admin') {
+        if (!isInstitutionalEmail(email)) {
+            alert('Para acessar como Coordenação / Médico Veterinário, utilize um e-mail institucional @sempreuninassau.com.br.');
+            return;
+        }
         currentUser = { name: 'Coordenador / Médico Veterinário', email: email, role: 'admin' };
         saveData();
         updateAuthUI();
@@ -103,6 +122,11 @@ function handleSignup(e, roleType) {
     } else if (roleType === 'admin') {
         const name = document.getElementById('admin-signup-name').value.trim();
         const email = document.getElementById('admin-signup-email').value.trim();
+
+        if (!isInstitutionalEmail(email)) {
+            alert('O cadastro institucional exige um e-mail @sempreuninassau.com.br.');
+            return;
+        }
 
         currentUser = { name: name, email: email, role: 'admin' };
         saveData();
